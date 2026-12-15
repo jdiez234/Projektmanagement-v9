@@ -1356,6 +1356,11 @@ body.short #app-main .kanker { padding-bottom: 14px; }
 .present .iv .iv-a { margin-bottom: 10px; }
 .present .iv .shead { margin-bottom: 4px; }
 
+/* Frage 2: Stichpunkte je Stufe */
+.rung .name { min-height: 52px; }
+.rung .sb { margin: 0; padding-left: 14px; font-size: 12px; line-height: 1.35; color: var(--ink-2); display: grid; gap: 3px; }
+.rung .sb li::marker { color: var(--faint); }
+
 </style>
 </head>
 <body>
@@ -3825,11 +3830,11 @@ function hydrateMedia(root) { root.querySelectorAll('[data-media]').forEach(el =
 
 /* ================= Static course knowledge ================= */
 const STUFEN = [
-  ['IT-Projekt', 'Fokus auf einzelnen Anwendungen'],
-  ['Veränderung Arbeitstechnik', 'Wirkung auf die Arbeitstechnik einzelner Rollen'],
-  ['Veränderung Geschäftsprozesse', 'Wirkung auf Prozesse, auf Aufgaben, Kompetenzen und Verantwortung der Rollen und auf die Aufbauorganisation'],
-  ['Transformatorische Wirkung', 'Transformation eines Unternehmensteils'],
-  ['Digitale Transformation', 'Gross angelegter, übergreifender Wandel'],
+  ['IT-Projekt', ['Technische Einführung oder Erneuerung', 'Keine wesentlichen organisatorischen Veränderungen']],
+  ['Veränderungsprojekt auf Ebene der Arbeitstechnik', ['Veränderung der Arbeitsweise einzelner Rollen', 'Organisation und Verantwortlichkeiten bleiben unverändert']],
+  ['Veränderungsprojekt auf Ebene der Geschäftsprozesse', ['Veränderung von Prozessen sowie Aufgaben, Kompetenzen und Verantwortlichkeiten (AKV)', 'Veränderung des gesamten Arbeitsablaufs (digitale Organisation/Administration, weniger Messungen, automatische Terminerinnerung, digitale Rückmeldung, digitaler Informationsaustausch nach dem Austritt)', 'Die Organisation kann sich ändern']],
+  ['Projekt mit transformatorischer Wirkung', ['Grundlegende Veränderung eines Unternehmensteils']],
+  ['Digitale Transformation', ['Gross angelegter, übergreifender und langfristiger Wandel des Unternehmens']],
 ];
 const CF = [
   ['zweck', 'Zweck', 'Was wollen wir erreichen, warum nehmen wir die Sache in Angriff?'],
@@ -4063,7 +4068,7 @@ const MODULE_LIST = [
 const MODS = Object.fromEntries(MODULE_LIST.map(m => [m.id, m]));
 
 /* ===== Folien: Start · Frage 1–17 · Anhang ===== */
-const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung', 'Was das für unser Vorgehen bedeutet'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Ihre ersten 30 Tage'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
+const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Ihre ersten 30 Tage'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
 const slides = () => ['start', ...(D().fragen || []).map(f => 'q' + f.nr), ...(D().m.interview ? ['interview'] : []), ...((D().m.nachfragen || []).length ? ['nachfragen'] : [])];
 const qOf = id => (/^q\d+$/.test(id) ? +id.slice(1) : null);
 const slideMod = id => { const n = qOf(id); return n ? ((D().fragen || []).find(f => f.nr === n) || {}).modul : id; };
@@ -4132,13 +4137,12 @@ function renderProjekttyp() {
     const h = 56 + i * 30;
     const fn = F.filter(f => f.stufe === i).map(f => `<span>${esc(f.funktion)}</span>`).join('');
     const bar = PRESENT ? `<div class="bar" style="height:${h}px"><span class="n">${i + 1}</span></div>` : `<button class="bar" style="height:${h}px" data-act="set" data-p="m.projekttyp.stufe" data-v="${i}" title="Als Einstufung setzen"><span class="n">${i + 1}</span></button>`;
-    return `<div class="rung${i === t.stufe ? ' on' : i < t.stufe ? ' lit' : ''}">${bar}<div class="base"></div><div class="name">${s[0]}</div><div class="small muted" style="min-height:38px">${s[1]}</div><div class="fn">${fn}</div></div>`;
+    return `<div class="rung${i === t.stufe ? ' on' : i < t.stufe ? ' lit' : ''}">${bar}<div class="base"></div><div class="name">${s[0]}</div><ul class="sb">${s[1].map(b => `<li>${esc(b)}</li>`).join('')}</ul><div class="fn">${fn}</div></div>`;
   }).join('');
   const P = 'm.projekttyp.funktionen';
   const rows = F.map((f, i) => `<tr><td>${ed(`${P}.${i}.funktion`)}</td><td>${ed(`${P}.${i}.wirkung`, { ml: 1 })}</td><td>${sel(`${P}.${i}.stufe`, STUFEN.map((s, k) => [k, `${k + 1} · ${s[0]}`]), 'int')}</td><td class="act">${delBtn(P, i)}</td></tr>`).join('');
   return sec('Einstufung', `<div class="panel"><div class="ladder">${ladder}</div><div class="small muted" style="margin-top:12px">Die Funktionen der Uhr stehen unter der Stufe, auf die sie wirken.<span class="edit-only"> Klick auf einen Balken setzt die Einstufung.</span></div></div>`, 'Veränderungstypen gemäss PER01, Folie 23')
-    + sec(`Wirkung je Funktion · ${esc(D().meta.projekt)}`, `<div class="tbl-wrap"><table class="t"><thead><tr><th>Funktion</th><th>Wirkung auf Rollen / Prozesse</th><th>Stufe</th><th></th></tr></thead><tbody>${rows}</tbody></table><div class="tfoot">${addBtn(P, 'funktion', 'Funktion')}</div></div>`)
-    + sec('Was das für unser Vorgehen bedeutet', `<div class="panel">${bullets('m.projekttyp.konsequenzen', 'Konsequenz')}</div>`);
+    + sec(`Wirkung je Funktion · ${esc(D().meta.projekt)}`, `<div class="tbl-wrap"><table class="t"><thead><tr><th>Funktion</th><th>Wirkung auf Rollen / Prozesse</th><th>Stufe</th><th></th></tr></thead><tbody>${rows}</tbody></table><div class="tfoot">${addBtn(P, 'funktion', 'Funktion')}</div></div>`);
 }
 
 function renderCanvas() {
