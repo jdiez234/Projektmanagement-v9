@@ -4086,7 +4086,7 @@ const MODULE_LIST = [
 const MODS = Object.fromEntries(MODULE_LIST.map(m => [m.id, m]));
 
 /* ===== Folien: Start · Frage 1–17 · Anhang ===== */
-const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Was wir heute wissen'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
+const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Was wir heute wissen', 'Projektorganisation'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
 const slides = () => ['start', ...(D().fragen || []).map(f => 'q' + f.nr), ...(D().m.interview ? ['interview'] : []), ...((D().m.nachfragen || []).length ? ['nachfragen'] : [])];
 const qOf = id => (/^q\d+$/.test(id) ? +id.slice(1) : null);
 const slideMod = id => { const n = qOf(id); return n ? ((D().fragen || []).find(f => f.nr === n) || {}).modul : id; };
@@ -4129,6 +4129,7 @@ function renderStart() {
   </section>
   <div class="rest">
   ${st.wissen ? sec('Was wir heute wissen', `<div class="wissen">${[['fall', 'Steht im Fall', ''], ['annahme', 'Nehmen wir an', tag('annahme')], ['klaeren', 'Klären wir nach der Wahl', '']].map(([k, t, g]) => `<div class="wi wi-${k}"><h3>${t} ${g}</h3><ul class="bul">${st.wissen[k].map((_, i) => `<li>${ed(`m.start.wissen.${k}.${i}`, { ml: 1 })}</li>`).join('')}</ul></div>`).join('')}</div><div class="wleg">${Object.keys(TAGS).map(k => `<span>${tag(k)} ${TAGS[k][1]}</span>`).join('')}</div>`, 'Wenig Kontext heisst offene Fragen, nicht ein unmögliches Projekt') : ''}
+  ${sec('Projektorganisation', vis('org'), tag('empfehlung') + 'Besetzung entscheidet die Spitalleitung', '<button class="btn vbtn" data-go="q7">Frage 7</button> <button class="btn vbtn" data-go="q14">Frage 14</button>')}
   ${st.persona ? sec('Unser Prüfstein', `<div class="persona"><div class="pa" aria-hidden="true">M.</div><div><div class="pp"><b>${esc(st.persona.name)}</b> · ${esc(st.persona.steckbrief)} — «${esc(st.persona.erwartung)}»</div><div class="small muted" style="margin-top:4px">${esc(st.persona.test)}</div></div></div>`, tag('beispiel') + 'erfundene Patientin') : ''}
   ${st.ersteTage ? sec('Ihre ersten 30 Tage mit uns', `<div class="tage">${st.ersteTage.map(w => `<div class="tg"><div class="tg-w">${esc(w.woche)}</div><div class="tg-f">${esc(w.fokus)}</div><div class="tg-t">${esc(w.tun)}</div><div class="tg-r"><span class="lab-s">Ergebnis</span>${esc(w.ergebnis)}</div><div class="tg-r"><span class="lab-s">Mit der QS</span>${esc(w.mitQS)}</div></div>`).join('')}</div>`, tag('empfehlung') + 'bis zu den Entwürfen für den Entscheid 1') : ''}
   ${sec(`Die ${d.fragen.length} Fragen der QS`, `<div class="qgrid">${d.fragen.map(q => `<div class="qcard"><span class="qn">${String(q.nr).padStart(2, '0')}</span><div class="qb"><button class="qf" data-go="q${q.nr}">${esc(qLabel(q.nr))}</button><div class="qt">${esc(q.frage)}</div>${kursOf(q.nr) ? `<div class="qk"><span>Kurs</span>${esc(kursOf(q.nr).i)}</div>` : ''}</div></div>`).join('')}</div>`)}
@@ -4366,7 +4367,7 @@ function render(keepScroll) {
     let hidden = 0, b = null;
     if (rest) rest.querySelectorAll(':scope > .sec').forEach(el => {
       const h = el.querySelector('h2'), t = h ? h.textContent.trim() : '';
-      if (keep.some(k => t.startsWith(k))) { if ((CURQ || current === 'start' || current === 'live') && a) { if (!b) { b = document.createElement('section'); b.className = 'beat beat-b'; b.dataset.t = CURQ ? `${CURQ} · ${qLabel(CURQ)}` : current === 'live' ? mod.title : D().meta.projekt; b.setAttribute('aria-label', 'Skizze: ' + b.dataset.t); a.after(b); } b.append(el); } }
+      if (keep.some(k => t.startsWith(k))) { if ((CURQ || current === 'start' || current === 'live') && a) { if (!b || current === 'start') { const vor = b || a; b = document.createElement('section'); b.className = 'beat beat-b'; b.dataset.t = CURQ ? `${CURQ} · ${qLabel(CURQ)}` : current === 'live' ? mod.title : D().meta.projekt; b.setAttribute('aria-label', 'Skizze: ' + b.dataset.t); vor.after(b); } b.append(el); } }
       else { el.classList.add('sx'); hidden++; }
     });
     if (!b && a) { const m = a.querySelector('.more'); if (m) m.remove(); }
@@ -4387,8 +4388,8 @@ function render(keepScroll) {
   } else window.scrollTo(0, 0);
 }
 /* Skizze auf Bildschirmhöhe einpassen (nur Präsentation, Kurzfassung) */
-function fitBeat() {
-  const b = main.querySelector('.beat-b'); if (!b) return;
+function fitBeat() { main.querySelectorAll('.beat-b').forEach(fitOne); }
+function fitOne(b) {
   const kids = [...b.children], set = z => kids.forEach(el => { el.style.zoom = z ? z.toFixed(3) : ''; });
   set(0); if (!PRESENT || window.innerWidth < 860 || window.innerHeight < 320) return;
   let z = 1.22; set(z); if (DETAILS) return;
@@ -4401,8 +4402,9 @@ function fitBeat() {
 }
 window.addEventListener('resize', () => { clearTimeout(fitBeat.t); fitBeat.t = setTimeout(fitBeat, 120); });
 /* Innerhalb der Folie weiter: Antwort → Skizze → nächste Frage (↓, Leertaste, Presenter-Klicker) */
-function beatPos() { const b = main.querySelector('.beat-b'); return b && b.getBoundingClientRect().top < window.innerHeight * 0.5 ? 1 : 0; }
-function toBeat(n) { const el = main.querySelector(n ? '.beat-b' : '.beat-a'); if (el) window.scrollTo({ top: n ? el.getBoundingClientRect().top + window.scrollY : 0, behavior: 'instant' }); } // sofort: ein weicher Lauf kann den nächsten Tastendruck verschlucken
+const beats = () => [...main.querySelectorAll('.beat-a, .beat-b')];
+function beatPos() { let n = 0; beats().forEach((b, i) => { if (b.getBoundingClientRect().top < window.innerHeight * 0.5) n = i; }); return n; }
+function toBeat(n) { const el = beats()[n]; if (el) window.scrollTo({ top: n ? el.getBoundingClientRect().top + window.scrollY : 0, behavior: 'instant' }); } // sofort: ein weicher Lauf kann den nächsten Tastendruck verschlucken
 function advance(dir) {
   const has = !!main.querySelector('.beat-b') && !DETAILS, pos = beatPos();
   if (!has) { // lange Seite (Details offen, Nachfragen): erst blättern, am Seitenende zur nächsten Folie
@@ -4410,8 +4412,8 @@ function advance(dir) {
     const room = dir > 0 ? se.scrollHeight - window.innerHeight - window.scrollY : window.scrollY;
     if (room > 8) { window.scrollBy({ top: dir * window.innerHeight * 0.85, behavior: 'instant' }); return; }
   }
-  if (dir > 0) { if (has && pos === 0) toBeat(1); else step(1); }
-  else if (has && pos === 1) toBeat(0); else step(-1);
+  if (dir > 0) { if (has && pos < beats().length - 1) toBeat(pos + 1); else step(1); }
+  else if (has && pos > 0) toBeat(pos - 1); else step(-1);
 }
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let visT;
