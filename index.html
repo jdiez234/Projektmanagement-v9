@@ -3763,7 +3763,7 @@ window.DATASET_VSPITAL = {
 'use strict';
 
 /* ================= Store ================= */
-const KEY = 'vhw-pm-tool-v7'; // neuer Schlüssel: Stände älterer Versionen passen nicht zum Schema 6
+const KEY = 'vhw-pm-tool-v12'; // neuer Schlüssel: im Browser gespeicherte ältere Stände überdecken die aktuelle Fassung nicht mehr (sie bleiben unter dem alten Schlüssel liegen)
 const DS = { vspital: 'DATASET_VSPITAL' };
 const clone = o => JSON.parse(JSON.stringify(o));
 const defaults = () => ({ vspital: clone(window[DS.vspital]) });
@@ -4108,13 +4108,12 @@ const MODULE_LIST = [
   { id: 'qs', title: 'Zusammenarbeit mit QS', section: 'Steuern', render: m => frame(m, renderQS()) },
   { id: 'live', title: 'Live: Ad-hoc-Aufgabe', section: 'Live', render: m => frame(m, renderLive() + steps('m.live.vorgehen'), { stepsFirst: false }) },
   { id: 'interview', title: 'Interview aus der Praxis', section: 'Anhang', render: renderInterview },
-  { id: 'nachfragen', title: 'Nachfragen', section: 'Reserve', render: renderNachfragen },
 ];
 const MODS = Object.fromEntries(MODULE_LIST.map(m => [m.id, m]));
 
 /* ===== Folien: Start · Frage 1–17 · Anhang ===== */
 const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Was wir heute wissen', 'Unsere Methode', 'Projektorganisation'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
-const slides = () => ['start', ...(D().fragen || []).map(f => 'q' + f.nr), ...(D().m.interview ? ['interview'] : []), ...((D().m.nachfragen || []).length ? ['nachfragen'] : [])];
+const slides = () => ['start', ...(D().fragen || []).map(f => 'q' + f.nr), ...(D().m.interview ? ['interview'] : [])];
 const qOf = id => (/^q\d+$/.test(id) ? +id.slice(1) : null);
 const slideMod = id => { const n = qOf(id); return n ? ((D().fragen || []).find(f => f.nr === n) || {}).modul : id; };
 const kursOf = k => { const f = (D().fragen || []).find(x => x.nr === k); return k === 'live' ? (D().m.live || {}).kurs || null : f && f.kurs && f.kurs.i ? f.kurs : null; };
@@ -4353,11 +4352,6 @@ function renderInterview(mod) {
     <dl class="iv-g">${(iv.angaben || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <div class="iv-l"><span class="iv-leg">I = Interviewerin · B = Befragte · Zahl = Zeile im Protokoll · Knöpfe = Frage, die sich darauf stützt</span>${ab}</div></section>`;
 }
-function renderNachfragen(mod) {
-  const N = D().m.nachfragen || [];
-  return `<section class="beat beat-a"><header class="shead"><div class="wp wp-l" aria-hidden="true">N</div><div class="sh-t"><h1 class="stitle">${mod.title}</h1><p class="sq">Vorbereitete Antworten auf naheliegende Rückfragen. Klick öffnet die Antwort.</p></div></header>
-    <div class="nfl">${N.map((n, i) => `<details class="nf" data-i="${i}"${NFOPEN.has(i) ? ' open' : ''}><summary>${esc(n.frage)}</summary><div class="nf-a">${ed(`m.nachfragen.${i}.antwort`, { tag: 'div', ml: 1 })}${n.kurs ? `<div class="nf-k">${esc(n.kurs)}</div>` : ''}</div></details>`).join('')}</div></section>`;
-}
 
 
 /* ================= Shell rendering ================= */
@@ -4373,14 +4367,14 @@ function sidebar() {
   const nav = (id, inner) => `<button class="nav${id === current ? ' on' : ''}" data-go="${id}"${id === current ? ' aria-current="page"' : ''}>${inner}</button>`;
   document.getElementById('side').innerHTML = nav('start', '<span class="qn">·</span>Übersicht')
     + sideGroups().map(g => `<h4>${esc(g.titel)}</h4>` + g.fragen.map(f => nav('q' + f.nr, `<span class="qn">${esc(f.nr)}</span>${esc(qLabel(f.nr))}`)).join('')).join('')
-    + `<h4>Anhang</h4>` + (D().m.interview ? nav('interview', '<span class="qn">I</span>Interview aus der Praxis') : '') + ((D().m.nachfragen || []).length ? nav('nachfragen', '<span class="qn">N</span>Nachfragen') : '')
+    + `<h4>Anhang</h4>` + (D().m.interview ? nav('interview', '<span class="qn">I</span>Interview aus der Praxis') : '')
     + `<div class="side-foot"><span class="kbd">←</span> <span class="kbd">→</span> Frage wechseln<br><span class="kbd">↓</span> Skizze zeigen (Präsentation)<br>Zahl tippen = Frage öffnen<br><span class="kbd">D</span> Details · <span class="kbd">P</span> Präsentieren</div>`;
 }
 function presbar() {
   const fr = D().fragen || [];
   document.getElementById('presBar').innerHTML = `<button data-go="start" class="t${current === 'start' ? ' on' : ''}">Start</button>
     <ol class="pb-route">${fr.map(f => `<li><button data-go="q${f.nr}" class="${current === 'q' + f.nr ? 'on' : ''}" title="${esc(qLabel(f.nr))}"${current === 'q' + f.nr ? ' aria-current="page"' : ''}>${esc(f.nr)}</button></li>`).join('')}</ol>
-    ${D().m.interview ? `<button data-go="interview" class="t${current === 'interview' ? ' on' : ''}">Interview</button>` : ''}${(D().m.nachfragen || []).length ? `<button data-go="nachfragen" class="t${current === 'nachfragen' ? ' on' : ''}">Nachfragen</button>` : ''}<span class="pb-sep"></span>
+    ${D().m.interview ? `<button data-go="interview" class="t${current === 'interview' ? ' on' : ''}">Interview</button>` : ''}<span class="pb-sep"></span>
     <button data-act="details" class="t${DETAILS ? ' on' : ''}" aria-pressed="${DETAILS}">Details <kbd>D</kbd></button><button data-act="present" class="t ico" aria-label="Präsentation beenden" title="Beenden (Esc)">${IC.x}</button>`;
 }
 function topbar() {
@@ -4599,7 +4593,6 @@ document.addEventListener('keydown', e => {
   if (!/^[0-9]$/.test(e.key)) { DIG = ''; clearTimeout(digT); }
   if (e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePresent(); }
   else if ((e.key === 'i' || e.key === 'I') && D().m.interview) { e.preventDefault(); go('interview'); }
-  else if (e.key === 'n' || e.key === 'N') { if ((D().m.nachfragen || []).length) { e.preventDefault(); go('nachfragen'); } }
   else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); DETAILS = !DETAILS; render(true); }
   else if (/^[0-9]$/.test(e.key)) { e.preventDefault(); digit(e.key); }
   else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
