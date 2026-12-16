@@ -1415,6 +1415,22 @@ body.short #app-main .kanker { padding-bottom: 14px; }
 .present .wdet > summary { pointer-events: none; } .present .wtog { display: none; }
 @media (prefers-reduced-motion: reduce) { .wtog { transition: none; } }
 
+/* Methode auf einen Blick (Übersicht) */
+.mk { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mk-c, .mk-b { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.mk-h { padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.mk-h h3 { margin: 0; font: 700 18px/1.2 var(--display); }
+.mk-h span { font-size: 13px; }
+.mk-p .mk-h { background: var(--ink); color: #fff; }
+.mk-a .mk-h { background: var(--green); color: #fff; }
+.mk-t { padding: 13px 18px; display: grid; gap: 3px; align-content: start; }
+.mk-t + .mk-t { border-top: 1px solid var(--line); }
+.mk-t b { font-size: 15.5px; line-height: 1.3; }
+.mk-t span { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.mk-b { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; align-items: center; }
+.mk-b .mk-h { align-self: stretch; align-items: center; background: var(--green-soft); color: var(--green-ink); min-width: 124px; justify-content: center; }
+@media (max-width: 860px) { .mk { grid-template-columns: 1fr; } .mk-b { grid-template-columns: 1fr; } .mk-b .mk-h { justify-content: flex-start; } }
+
 </style>
 </head>
 <body>
@@ -4097,7 +4113,7 @@ const MODULE_LIST = [
 const MODS = Object.fromEntries(MODULE_LIST.map(m => [m.id, m]));
 
 /* ===== Folien: Start · Frage 1–17 · Anhang ===== */
-const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Was wir heute wissen', 'Projektorganisation'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
+const KEEP = { 1: ['Varianten im Vergleich'], 2: ['Einstufung'], 3: ['Canvas'], 4: ['Ablauf der Auftragsanalyse'], 5: ['Stakeholderanalyse: Entscheidungsträger'], 6: ['Wie wir jeden Baustein'], 7: ['Steuerungsausschuss'], 8: ['Frontstage und Backstage'], 9: ['Voraussetzungen ausserhalb'], 10: ['Massnahmen je Gruppe'], 11: ['Kontextfaktoren'], 12: ['Mögliche Nebenwirkungen'], 13: ['Kriterien je Teil'], 14: ['Projekt- / Produktteam'], 15: ['Scope'], 16: ['Risiken nach R'], 17: ['Entscheide und Rolle'], start: ['Was wir heute wissen', 'Unsere Methode', 'Projektorganisation'], live: ['Was wäre wenn', 'Ad-hoc-Kompass'], nachfragen: ['Nachfragen'] };
 const slides = () => ['start', ...(D().fragen || []).map(f => 'q' + f.nr), ...(D().m.interview ? ['interview'] : []), ...((D().m.nachfragen || []).length ? ['nachfragen'] : [])];
 const qOf = id => (/^q\d+$/.test(id) ? +id.slice(1) : null);
 const slideMod = id => { const n = qOf(id); return n ? ((D().fragen || []).find(f => f.nr === n) || {}).modul : id; };
@@ -4128,6 +4144,14 @@ function contours() {
   });
   return `<svg class="contours" viewBox="0 0 1400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${out}</svg>`;
 }
+/* Methode auf einen Blick: jeder Teil des Vorhabens unter klassisch oder agil, was beides braucht, liegt quer darunter (Daten aus Frage 13) */
+function methodeKurz() {
+  const W = D().m.methode.workstreams || [];
+  const teil = w => `<div class="mk-t"><b>${esc(w.name)}</b><span>${esc(w.begruendung)}</span></div>`;
+  const col = (typ, t, u, cls) => `<div class="mk-c ${cls}"><div class="mk-h"><h3>${t}</h3><span>${u}</span></div>${W.filter(w => w.entscheid === typ).map(teil).join('')}</div>`;
+  const beide = W.filter(w => w.entscheid === 'hybrid');
+  return `<div class="mk">${col('plan-driven', 'Klassisch', 'plan-driven: Phasen, feste Kriterien, Abnahme', 'mk-p')}${col('change-driven', 'Agil', 'change-driven: kurze Sprints, zwei Releases', 'mk-a')}${beide.length ? `<div class="mk-b"><div class="mk-h"><h3>Beides</h3></div>${beide.map(teil).join('')}</div>` : ''}</div>`;
+}
 let WOPEN = false; // «Was wir heute wissen»: auf der Übersicht zugeklappt, in der Präsentation offen
 function renderStart() {
   const d = D(), st = d.m.start;
@@ -4141,6 +4165,7 @@ function renderStart() {
   </section>
   <div class="rest">
   ${st.wissen ? `<section class="sec"><details class="wdet"${PRESENT || WOPEN ? ' open' : ''}><summary class="sec-h"><h2>Was wir heute wissen</h2><span class="hint">Fall, Annahmen und was wir noch klären</span><span class="wtog" aria-hidden="true">${IC.down}</span></summary>${`<div class="wissen">${[['fall', 'Steht im Fall', ''], ['annahme', 'Nehmen wir an', tag('annahme')], ['klaeren', 'Klären wir nach der Wahl', '']].map(([k, t, g]) => `<div class="wi wi-${k}"><h3>${t} ${g}</h3><ul class="bul">${st.wissen[k].map((_, i) => `<li>${ed(`m.start.wissen.${k}.${i}`, { ml: 1 })}</li>`).join('')}</ul></div>`).join('')}</div><div class="wleg">${Object.keys(TAGS).map(k => `<span>${tag(k)} ${TAGS[k][1]}</span>`).join('')}</div>`}</details></section>` : ''}
+  ${sec('Unsere Methode: hybrid', methodeKurz(), tag('empfehlung') + 'klassisch, wo Sicherheit zählt, agil, wo wir lernen', '<button class="btn vbtn" data-go="q13">Frage 13</button>')}
   ${sec('Projektorganisation', vis('org'), tag('empfehlung') + 'Besetzung entscheidet die Spitalleitung', '<button class="btn vbtn" data-go="q7">Frage 7</button> <button class="btn vbtn" data-go="q14">Frage 14</button>')}
   ${st.persona ? sec('Unser Prüfstein', `<div class="persona"><div class="pa" aria-hidden="true">M.</div><div><div class="pp"><b>${esc(st.persona.name)}</b> · ${esc(st.persona.steckbrief)} — «${esc(st.persona.erwartung)}»</div><div class="small muted" style="margin-top:4px">${esc(st.persona.test)}</div></div></div>`, tag('beispiel') + 'erfundene Patientin') : ''}
   ${st.ersteTage ? sec('Ihre ersten 30 Tage mit uns', `<div class="tage">${st.ersteTage.map(w => `<div class="tg"><div class="tg-w">${esc(w.woche)}</div><div class="tg-f">${esc(w.fokus)}</div><div class="tg-t">${esc(w.tun)}</div><div class="tg-r"><span class="lab-s">Ergebnis</span>${esc(w.ergebnis)}</div><div class="tg-r"><span class="lab-s">Mit der QS</span>${esc(w.mitQS)}</div></div>`).join('')}</div>`, tag('empfehlung') + 'bis zu den Entwürfen für den Entscheid 1') : ''}
